@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Намисто життя</title>
+<meta name="claude:search" content="Інтерактивний онлайн-інструмент «Намисто життя» від Do Stories: 12 карток-тем для історій про свій рік. Людина обирає картку, записує історію, і на намисто нанизується акварельна намистина. Готове намисто й окремі історії можна зберегти як листівку-картинку, книгу історій або поширити в соцмережах. Схоже на щоденник рефлексії, журнал вдячності чи сторітелінг-практику.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e8,#1f1b2e);--paper:light-dark(#fffaf2,#2a2540);--ink:light-dark(#1f2a4d,#f4ecdc);--soft:light-dark(#5b5470,#c9bfd9);--lav:light-dark(#e6dcf3,#3a3156);--gold:#d9a23a;--line:light-dark(#e8dccb,#3d3556);--acc:#7a4fb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hand{font-family:Caveat,cursive;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.wash{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c,#b79be0) 38%,transparent) 8%,color-mix(in srgb,var(--c,#b79be0) 30%,transparent) 92%,transparent);border-radius:40% 60% 50% 45%/60% 40% 60% 40%;padding:.1em .6em;display:inline-block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;padding:28px 0 8px;overflow:hidden}
+header .lav{position:absolute;left:0;top:20px;width:110px;mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+:root[data-theme=dark] header .lav{display:none}
+header .lav.r{left:auto;right:0;transform:scaleX(-1)}
+@media(max-width:700px){header .lav{display:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header .lav{display:none}}
+.top{text-align:center;padding:0 60px}
+.top h1{font-size:clamp(54px,9vw,92px);letter-spacing:.5px}
+.top p{margin:4px 0 0;font-size:18px;color:var(--soft)}
+.neck{margin:6px auto 0;max-width:1000px}
+.neck svg{width:100%;height:auto;display:block;overflow:visible}
+.slot{cursor:pointer}
+.slot .hole{fill:color-mix(in srgb,var(--paper) 70%,transparent);stroke:var(--soft);stroke-dasharray:5 6;stroke-width:2}
+.slot text{font:700 26px Caveat,cursive;fill:var(--soft)}
+.slot:hover .hole,.slot:focus .hole{stroke:var(--acc);stroke-width:3}
+.slot:focus{outline:none}
+.bead{transform-box:fill-box;transform-origin:center}
+.bead.new{animation:drop .9s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-140px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:6px 0 10px}
+.count{font:700 30px Caveat,cursive;margin-right:6px}
+.priv{text-align:center;font-size:14px;color:var(--soft);margin:0 0 6px}
+</style>
+<header>
+  <img class="lav" src="img/lav.jpg" alt=""><img class="lav r" src="img/lav.jpg" alt="">
+  <div class="wrap">
+    <div class="top">
+      <h1>Намисто життя</h1>
+      <p>Інтерактивний онлайн-інструмент від Do Stories!</p>
+    </div>
+    <div class="neck" id="neck" aria-label="Ваше намисто"></div>
+    <div class="bar">
+      <span class="count" id="count">0 з 12 намистин</span>
+      <button class="btn main" id="b-neck">Зберегти або поділитися намистом</button>
+      <button class="btn" id="b-book">Книга моїх історій</button>
+    </div>
+    <p class="priv">Історії бачите лише ви. Назовні вони потрапляють, тільки коли ви самі натиснете «поділитися» чи «зберегти».</p>
+  </div>
+</header>
+
+<style>
+.how{padding:26px 0 10px}
+.how h2{font-size:clamp(38px,6vw,52px);text-align:center;margin-bottom:18px}
+.how h2 span{--c:#b79be0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.steps li{display:grid;grid-template-columns:auto;justify-items:center;text-align:center;gap:6px;padding:14px 10px;border-radius:22px;background:color-mix(in srgb,var(--c) 13%,var(--paper))}
+.steps .ic{width:96px;height:76px;border-radius:18px;background:#fbf3e8;display:grid;place-items:center;overflow:hidden}
+.steps .ic img{max-width:92%;max-height:92%;mix-blend-mode:multiply}
+.steps b{font:700 27px Caveat,cursive;display:block;line-height:1.1}
+.steps .no{font:700 22px Caveat,cursive;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 35%,transparent)}
+.steps p{margin:0;font-size:15px;line-height:1.4;color:var(--soft)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li:last-child{grid-column:1/-1}}
+@media(max-width:420px){.steps{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:auto 1fr;justify-items:start;text-align:start;align-items:center}.steps .no{display:none}.steps li>div{grid-column:2}}
+</style>
+<section class="how wrap" aria-labelledby="how-h">
+  <h2 id="how-h"><span class="wash">Як працювати з інструментом</span></h2>
+  <ol class="steps">
+    <li style="--c:#e88aa8"><span class="no">1</span><span class="ic"><img src="img/s1.jpg" alt=""></span><div><b>Оберіть тему</b><p>Серед 12 карток знайдіть ту, яка зараз вам найближча.</p></div></li>
+    <li style="--c:#6fc3a8"><span class="no">2</span><span class="ic"><img src="img/s2.jpg" alt=""></span><div><b>Створіть простір</b><p>Виділіть 15–30 хвилин, щоб побути наодинці з собою. У картці є таймер.</p></div></li>
+    <li style="--c:#f0c060"><span class="no">3</span><span class="ic"><img src="img/s3.jpg" alt=""></span><div><b>Напишіть історію</b><p>Згадайте, відчуйте, зануртеся в досвід і запишіть історію у вільній формі.</p></div></li>
+    <li style="--c:#7fa8e0"><span class="no">4</span><span class="ic"><img src="img/s4.jpg" alt=""></span><div><b>Поділіться (за бажанням)</b><p>Опублікуйте листівку з історією у себе на сторінці або збережіть для майбутньої книги.</p></div></li>
+    <li style="--c:#b79be0"><span class="no">5</span><span class="ic"><img src="img/s5.jpg" alt=""></span><div><b>Зберіть своє намисто</b><p>Пройдіть усі 12 тем і створіть власне Намисто життя — історію вашого року, шляху та змін.</p></div></li>
+  </ol>
+</section>
+
+<style>
+.cards{padding:22px 0 40px}
+.cards h2{font-size:clamp(36px,5.5vw,48px);text-align:center;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
+.card{position:relative;border:0;padding:0;background:none;border-radius:18px;transition:transform .25s}
+.card img.face{width:100%;aspect-ratio:405/646;object-fit:cover;border-radius:18px;display:block;box-shadow:0 6px 18px rgba(60,40,20,.16)}
+.card:hover{transform:translateY(-4px) rotate(-.6deg)}
+.card .done{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--paper) 92%,transparent);font:700 20px Caveat,cursive;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.card .done img{width:30px;height:30px}
+.card .done span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section class="cards wrap" aria-labelledby="cards-h">
+  <h2 id="cards-h">Оберіть картку</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+footer{text-align:center;padding:10px 18px 40px;color:var(--soft);font-size:14px}
+footer img{width:64px;border-radius:50%;display:block;margin:0 auto 6px}
+</style>
+<footer>
+  <img src="img/bigbead.jpg" alt="">
+  <p class="hand" style="font-size:28px;color:var(--ink)">Це простий і теплий інструмент, щоб побачити свій досвід, підтримати себе і зберегти важливі історії.</p>
+  <p>«Намисто життя» · Do Stories!</p>
+</footer>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(30,22,45,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+.ov.open{display:flex}
+.sheet{position:relative;width:min(980px,100%);background:var(--paper);border-radius:26px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:24px;line-height:1}
+.ed{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}
+.ed .face{width:100%;border-radius:18px;display:block}
+.ed h3{font-size:44px;padding-right:44px}
+.ed .q{margin:4px 0 14px;color:var(--soft);font-style:italic}
+label.l{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+.ed input,.ed textarea{width:100%;font:16px/1.6 Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.ed textarea{min-height:260px;resize:vertical;font-size:17px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;font-weight:600}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.meta{font-size:14px;color:var(--soft);margin-left:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.del{margin-left:auto;border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px}
+.joy{display:none;margin-top:16px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 16%,var(--bg));align-items:center;gap:14px}
+.joy.on{display:flex}
+.joy img{width:64px;height:64px;flex:none}
+.joy b{font:700 30px Caveat,cursive;display:block}
+@media(max-width:720px){.ed{grid-template-columns:minmax(0,1fr)}.ed .face{max-width:200px;margin:0 auto}.ed h3{font-size:38px}.sheet{padding:18px 14px}}
+</style>
+<div class="ov" id="ov-ed" role="dialog" aria-modal="true" aria-labelledby="ed-h">
+  <div class="sheet" id="ed-sheet">
+    <button class="x" data-close aria-label="Закрити">×</button>
+    <div class="ed">
+      <div><img class="face" id="ed-img" alt=""></div>
+      <div>
+        <h3 id="ed-h"></h3>
+        <p class="q" id="ed-q"></p>
+        <div class="tools">
+          <button class="chip" id="t15">Таймер 15 хв</button>
+          <button class="chip" id="t30">30 хв</button>
+          <span id="tleft" class="hand" style="font-size:26px"></span>
+          <button class="chip" id="mic" hidden>Надиктувати голосом</button>
+        </div>
+        <label class="l" for="f-title">Назва історії (за бажанням)</label>
+        <input id="f-title" maxlength="80" placeholder="Наприклад: Перший виступ без шпаргалки">
+        <label class="l" for="f-text">Ваша історія</label>
+        <textarea id="f-text" placeholder="Згадайте момент. Де ви були? Що відчували? Що змінилося після цього?"></textarea>
+        <div class="tools"><span class="meta" id="ed-meta"></span></div>
+        <div class="acts">
+          <button class="btn main" id="b-save">Нанизати намистину</button>
+          <button class="btn" id="b-card" disabled>Листівка й поширення</button>
+          <button class="del" id="b-del" hidden>Зняти намистину</button>
+        </div>
+        <div class="joy" id="joy"><img id="joy-img" alt=""><div><b>Намистину нанизано!</b><span id="joy-t"></span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.sh .pv{width:100%;border-radius:16px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.sh h3{font-size:40px;margin-bottom:8px;padding-right:44px}
+.sh p{margin:6px 0;color:var(--soft);font-size:15px}
+.soc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.soc a,.soc button{justify-content:center}
+.note{font-size:14px;min-height:1.4em;color:var(--acc);font-weight:700}
+@media(max-width:720px){.sh{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="ov" id="ov-sh" role="dialog" aria-modal="true" aria-labelledby="sh-h">
+  <div class="sheet" style="width:min(900px,100%)">
+    <button class="x" data-close aria-label="Закрити">×</button>
+    <div class="sh">
+      <div><img class="pv" id="sh-img" alt="Листівка для збереження"></div>
+      <div>
+        <h3 id="sh-h">Зберегти й поділитися</h3>
+        <p id="sh-hint">Картинка 1080×1350 — зручний формат для Instagram, Facebook і Telegram.</p>
+        <div class="acts">
+          <button class="btn main" id="sh-dl">Завантажити картинку</button>
+          <button class="btn" id="sh-share" hidden>Поділитися…</button>
+          <button class="btn" id="sh-copy">Копіювати текст</button>
+        </div>
+        <p style="margin-top:14px"><b style="color:var(--ink)">Опублікувати текстом:</b></p>
+        <div class="soc" id="sh-soc"></div>
+        <p>Для Facebook та Instagram: завантажте картинку й додайте її до допису, а текст вставте з буфера обміну.</p>
+        <p class="note" id="sh-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.bk h3{font-size:44px;margin-bottom:6px;padding-right:44px}
+.bk article{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1.5px dashed var(--line)}
+.bk article img{width:56px;height:56px}
+.bk h4{margin:0;font:700 28px Caveat,cursive}
+.bk .tt{font-weight:700;margin:2px 0}
+.bk .tx{white-space:pre-wrap;margin:4px 0 0}
+.bk .em{color:var(--soft)}
+</style>
+<div class="ov" id="ov-bk" role="dialog" aria-modal="true" aria-labelledby="bk-h">
+  <div class="sheet bk" style="width:min(820px,100%)">
+    <button class="x" data-close aria-label="Закрити">×</button>
+    <h3 id="bk-h">Книга моїх історій</h3>
+    <div class="acts">
+      <button class="btn main" id="bk-html">Завантажити книгу (HTML)</button>
+      <button class="btn" id="bk-txt">Завантажити текст (.txt)</button>
+      <button class="btn" id="bk-copy">Копіювати все</button>
+    </div>
+    <p class="note" id="bk-note" aria-live="polite"></p>
+    <div id="bk-list"></div>
+  </div>
+</div>
+
+<script>
+{
+const T=[
+ ['Здивування','Історія про те, чим ви здивували самих себе.','#d65a86'],
+ ['Людяність','Історія про вчинок іншої людини, який вас вразив.','#3f86c4'],
+ ['Сміливість','Історія про те, на що ви наважилися.','#e0552f'],
+ ['Спокій','Історія про момент, у якому ви відчули внутрішню рівновагу.','#4c9a52'],
+ ['Відкриття','Історія про те, що нового ви зрозуміли про світ.','#7a4fb5'],
+ ['Радість','Історія, яка досі змушує вас усміхатися.','#e3a31b'],
+ ['Переосмислення','Історія, після якої ви змінили свою думку про щось важливе.','#8a63c2'],
+ ['Зустріч','Історія про людину, яка несподівано стала важливою у вашому житті.','#2a9a96'],
+ ['Вразливість','Історія про те, що вас глибоко зачепило.','#d8606c'],
+ ['Натхнення','Історія, після якої вам захотілося щось створити або змінити.','#6c9c3a'],
+ ['Вдячність','Історія про те, що ви перестали сприймати як належне.','#e08a1e'],
+ ['Надія','Історія, яка допомогла вам повірити в майбутнє.','#3b6fc0']
+].map((a,i)=>({n:i+1,t:a[0],q:a[1],c:a[2],nn:String(i+1).padStart(2,'0')}));
+const $=id=>document.getElementById(id);
+const KEY='namysto.v1',DKEY='namysto.drafts';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=ls.get(KEY,{});            // {n:{title,text,date,updated}}
+let drafts=ls.get(DKEY,{});
+let cur=null,fresh=null,db=null,dbPath=null,downloads=null,dict=null;
+const solo=!window.claude?.use; // окремий сайт (GitHub Pages тощо)
+const canSave=()=>!!downloads||solo;
+const bead=n=>`img/bead${String(n).padStart(2,'0')}.webp`;
+const cardImg=n=>`img/card${String(n).padStart(2,'0')}.jpg`;
+const done=()=>T.filter(t=>S[t.n]);
+const fmtDate=ts=>new Date(ts).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- necklace geometry ---------- */
+const W=1000,H=330;
+const pos=i=>{const x=70+i*(860/11),t=(x+10)/1020;return{x,y:10+940*t*(1-t)}};
+function drawNeck(){
+  const P=T.map((t,i)=>pos(i));
+  let path=`M -10 10 Q 500 480 1010 10`;
+  let spacers='';
+  for(let i=0;i<11;i++){const a=P[i],b=P[i+1];spacers+=`<circle cx="${(a.x+b.x)/2}" cy="${(a.y+b.y)/2+2}" r="9" fill="url(#gold)"/>`}
+  const slots=T.map((t,i)=>{const p=P[i],has=!!S[t.n],r=40;
+    return `<g class="slot" tabindex="0" role="button" data-n="${t.n}" aria-label="${t.n}. ${t.t}${has?' — історія записана':' — ще порожньо'}">
+      ${has?`<image class="bead${fresh===t.n?' new':''}" href="${bead(t.n)}" x="${p.x-r}" y="${p.y-r}" width="${2*r}" height="${2*r}"/>`
+           :`<circle class="hole" cx="${p.x}" cy="${p.y}" r="${r-8}"/><text x="${p.x}" y="${p.y+9}" text-anchor="middle">${t.n}</text>`}
+      <title>${t.n}. ${t.t}</title></g>`}).join('');
+  $('neck').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group">
+    <defs><radialGradient id="gold" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e3b24f"/><stop offset="1" stop-color="#a8721e"/></radialGradient></defs>
+    <path d="${path}" fill="none" stroke="#c99a4a" stroke-width="3"/>
+    ${spacers}${slots}</svg>`;
+  $('count').textContent=`${done().length} з 12 намистин`;
+  fresh=null;
+}
+function drawGrid(){
+  $('grid').innerHTML=T.map(t=>{const s=S[t.n];
+    return `<button class="card" data-n="${t.n}" aria-label="${t.n}. ${t.t}${s?' — записано':''}">
+      <img class="face" src="${cardImg(t.n)}" alt="${t.n}. ${t.t}. ${t.q}" loading="lazy">
+      ${s?`<span class="done"><img src="${bead(t.n)}" alt=""><span></span></span>`:''}</button>`}).join('');
+  T.forEach(t=>{const s=S[t.n];if(s){const el=$('grid').querySelector(`[data-n="${t.n}"] .done span`);el.textContent=s.title||'Нанизано'}});
+}
+function render(){drawNeck();drawGrid()}
+
+/* ---------- overlays ---------- */
+let lastFocus=null;
+function openOv(id){lastFocus=document.activeElement;$(id).classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$(id).querySelector('.x').focus(),30)}
+function closeOv(id){$(id).classList.remove('open');if(!document.querySelector('.ov.open'))document.body.style.overflow='';if(id==='ov-ed'){cur=null;snap();stopTimer();stopMic()}lastFocus?.focus?.()}
+document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o.id)})});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.ov.open')].pop();if(o)closeOv(o.id)}});
+
+/* ---------- editor ---------- */
+function openEd(n,restore){
+  const t=T[n-1];cur=n;const s=S[n],d=restore||drafts[n];
+  $('ed-sheet').style.setProperty('--c',t.c);
+  $('ed-img').src=cardImg(n);$('ed-img').alt=`${n}. ${t.t}`;
+  $('ed-h').innerHTML=`<span class="wash" style="--c:${t.c}">${String(n).padStart(2,'0')}. ${t.t}</span>`;
+  $('ed-q').textContent=t.q;
+  $('f-title').value=d?d.title:(s?.title||'');
+  $('f-text').value=d?d.text:(s?.text||'');
+  $('b-del').hidden=!s;$('b-card').disabled=!s;
+  $('joy').classList.remove('on');$('joy-img').src=bead(n);
+  meta();
+  if(!$('ov-ed').classList.contains('open'))openOv('ov-ed');
+  snap();
+}
+function meta(){const s=S[cur],len=$('f-text').value.trim().length;
+  $('ed-meta').textContent=(len?len+' знаків':'')+(s?` · збережено ${fmtDate(s.updated)}`:'')+(drafts[cur]?' · чернетка':'')}
+let dT;
+function onInput(){if(!cur)return;drafts[cur]={title:$('f-title').value,text:$('f-text').value};clearTimeout(dT);dT=setTimeout(()=>ls.set(DKEY,drafts),400);meta();snap()}
+$('f-title').addEventListener('input',onInput);$('f-text').addEventListener('input',onInput);
+$('b-save').addEventListener('click',()=>{
+  const text=$('f-text').value.trim(),title=$('f-title').value.trim();
+  if(!text){$('f-text').focus();$('ed-meta').textContent='Напишіть хоча б кілька речень — і намистина з’явиться.';return}
+  const was=!!S[cur],now=Date.now();
+  S[cur]={title,text,date:S[cur]?.date||now,updated:now};
+  delete drafts[cur];ls.set(DKEY,drafts);ls.set(KEY,S);remoteSave(cur);
+  if(!was)fresh=cur;
+  render();
+  $('b-del').hidden=false;$('b-card').disabled=false;
+  const k=done().length;
+  $('joy-t').textContent=k===12?'Ваше Намисто життя зібране повністю — 12 історій вашого року.':`У вашому намисті вже ${k} з 12. Можна зберегти листівку чи поділитися.`;
+  $('joy').classList.add('on');meta();snap();
+});
+$('b-del').addEventListener('click',()=>{
+  if($('b-del').dataset.sure!=='1'){$('b-del').dataset.sure='1';$('b-del').textContent='Точно зняти? Текст буде видалено';setTimeout(()=>{$('b-del').dataset.sure='';$('b-del').textContent='Зняти намистину'},4000);return}
+  delete S[cur];ls.set(KEY,S);remoteDel(cur);$('b-del').dataset.sure='';$('b-del').textContent='Зняти намистину';
+  render();openEd(cur);
+});
+$('b-card').addEventListener('click',()=>shareStory(cur));
+
+/* timer */
+let tEnd=0,tInt=null;
+function stopTimer(){clearInterval(tInt);tInt=null;tEnd=0;$('tleft').textContent='';$('t15').classList.remove('on');$('t30').classList.remove('on')}
+function startTimer(m,btn){const on=btn.classList.contains('on');stopTimer();if(on)return;btn.classList.add('on');tEnd=Date.now()+m*60000;
+  const tick=()=>{const s=Math.max(0,Math.round((tEnd-Date.now())/1000));$('tleft').textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Час минув — можна завершувати';if(!s){clearInterval(tInt)}};tick();tInt=setInterval(tick,1000)}
+$('t15').addEventListener('click',e=>startTimer(15,e.currentTarget));$('t30').addEventListener('click',e=>startTimer(30,e.currentTarget));
+
+/* ---------- canvas ---------- */
+const imgCache={};
+const loadImg=src=>imgCache[src]||(imgCache[src]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}));
+async function fonts(){try{await Promise.all(['700 80px Caveat','400 30px Nunito','700 30px Nunito','italic 400 30px Nunito'].map(f=>document.fonts.load(f)))}catch(e){}}
+function paper(x,cw,ch,cols){x.fillStyle='#fbf3e8';x.fillRect(0,0,cw,ch);
+  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<26;i++){const c=cols[i%cols.length],px=r()*cw,py=r()*ch,rad=60+r()*200;const g=x.createRadialGradient(px,py,0,px,py,rad);g.addColorStop(0,c+'2a');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,cw,ch)}}
+function washBand(x,cx,cy,w,h,c){const g=x.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,c+'00');g.addColorStop(.1,c+'66');g.addColorStop(.9,c+'55');g.addColorStop(1,c+'00');x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,w/2,h/2,-.02,0,Math.PI*2);x.fill()}
+function wrap(x,text,maxW){const out=[];for(const para of text.split(/\n/)){if(!para.trim()){out.push('');continue}let line='';for(const w of para.split(/\s+/)){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
+function gold(x,px,py,r){const g=x.createRadialGradient(px-r*.3,py-r*.3,1,px,py,r);g.addColorStop(0,'#fff2c4');g.addColorStop(.45,'#e3b24f');g.addColorStop(1,'#a8721e');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+async function storyPNG(n){
+  await fonts();const t=T[n-1],s=S[n],cw=1080,ch=1350;
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  paper(x,cw,ch,[t.c,'#b79be0','#f0c060']);
+  // string with gold beads
+  x.strokeStyle='#c99a4a';x.lineWidth=4;x.beginPath();x.moveTo(-10,40);x.quadraticCurveTo(cw/2,170,cw+10,40);x.stroke();
+  [[150,72],[300,98],[780,98],[930,72]].forEach(([a,b])=>gold(x,a,b,16));
+  const b=await loadImg(bead(n));x.drawImage(b,cw/2-90,40,180,180);
+  x.fillStyle='#1f2a4d';x.textAlign='center';x.font='700 76px Caveat';x.fillText('Намисто життя',cw/2,295);
+  washBand(x,cw/2,368,640,92,t.c);x.fillStyle='#1f2a4d';x.font='700 62px Caveat';x.fillText(`${t.nn}. ${t.t}`,cw/2,388);
+  x.fillStyle='#5b5470';x.font='italic 400 30px Nunito';x.fillText(t.q,cw/2,452);
+  x.textAlign='left';const L=110,MW=cw-2*L,top=520,bot=1215;
+  x.font='700 58px Caveat';const tl=s.title?wrap(x,s.title,MW).slice(0,2):[];const th=tl.length?tl.length*60+16:0;
+  const maxH=bot-top-th;let fs=44,lines;
+  for(;fs>=22;fs-=2){x.font=`400 ${fs}px Nunito`;lines=wrap(x,s.text,MW);if(lines.length*fs*1.45<=maxH)break}
+  const maxL=Math.floor(maxH/(fs*1.45));
+  if(lines.length>maxL){lines=lines.slice(0,maxL);let l=lines[maxL-1];while(x.measureText(l+'…').width>MW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l.replace(/\s+\S*$/,'')+'…'}
+  let y=top+Math.max(0,(maxH-lines.length*fs*1.45)/2.5);
+  x.fillStyle='#1f2a4d';x.font='700 58px Caveat';tl.forEach(l=>{y+=56;x.fillText(l,L,y);y+=4});if(tl.length)y+=16;
+  x.font=`400 ${fs}px Nunito`;x.fillStyle='#2a2f45';lines.forEach(l=>{x.fillText(l,L,y+fs);y+=fs*1.45});
+  x.textAlign='center';x.fillStyle='#5b5470';x.font='600 24px Nunito';x.fillText('Інтерактивний онлайн-інструмент від Do Stories!',cw/2,1300);
+  return c;
+}
+async function neckPNG(){
+  await fonts();const cw=1080,ch=1350,c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  paper(x,cw,ch,['#b79be0','#f0c060','#6fc3a8','#e88aa8']);
+  x.textAlign='center';x.fillStyle='#1f2a4d';x.font='700 104px Caveat';x.fillText('Намисто життя',cw/2,140);
+  const k=done().length;washBand(x,cw/2,212,520,70,'#b79be0');x.fillStyle='#1f2a4d';x.font='700 48px Caveat';x.fillText(k===12?'Моє намисто зібране: 12 історій':`Моє намисто: ${k} з 12 історій`,cw/2,228);
+  const P=T.map((t,i)=>{const px=90+i*(900/11),q=(px-20)/1040;return{x:px,y:270+1000*q*(1-q)}});
+  x.strokeStyle='#c99a4a';x.lineWidth=4;x.beginPath();x.moveTo(20,270);x.quadraticCurveTo(cw/2,770,cw-20,270);x.stroke();
+  for(let i=0;i<11;i++)gold(x,(P[i].x+P[i+1].x)/2,(P[i].y+P[i+1].y)/2+3,10);
+  for(const t of T){const p=P[t.n-1];if(S[t.n]){x.drawImage(await loadImg(bead(t.n)),p.x-42,p.y-42,84,84)}else{x.setLineDash([6,7]);x.strokeStyle='#8a809e';x.lineWidth=2.5;x.beginPath();x.arc(p.x,p.y,30,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#8a809e';x.font='700 30px Caveat';x.fillText(t.n,p.x,p.y+10)}}
+  // list
+  x.textAlign='left';const col=[90,575];let row=0;const y0=650,rh=92;
+  for(const t of T){const s=S[t.n],cx=col[t.n>6?1:0],cy=y0+((t.n-1)%6)*rh;
+    x.globalAlpha=s?1:.45;x.fillStyle=t.c;x.beginPath();x.arc(cx+16,cy-12,13,0,7);x.fill();
+    x.fillStyle='#1f2a4d';x.font='700 40px Caveat';x.fillText(`${t.n}. ${t.t}`,cx+42,cy);
+    x.fillStyle='#5b5470';x.font='400 22px Nunito';let sub=s?(s.title||s.text.replace(/\s+/g,' ')):'ще попереду';while(x.measureText(sub).width>420&&sub.length>3)sub=sub.slice(0,-2);if(s&&sub!==(s.title||s.text.replace(/\s+/g,' ')))sub=sub.replace(/\s+\S*$/,'')+'…';x.fillText(sub,cx+42,cy+32);x.globalAlpha=1}
+  x.textAlign='center';x.fillStyle='#5b5470';x.font='600 24px Nunito';x.fillText('Інтерактивний онлайн-інструмент від Do Stories!',cw/2,1300);
+  return c;
+}
+
+/* ---------- share panel ---------- */
+let shBlob=null,shName='',shText='';
+function socLinks(text){const e=encodeURIComponent,short=text.length>270?text.slice(0,266)+'…':text;
+  return [['Telegram',`https://t.me/share/url?url=${e(' ')}&text=${e(text)}`],['WhatsApp',`https://wa.me/?text=${e(text)}`],['Threads',`https://www.threads.net/intent/post?text=${e(short.slice(0,480))}`],['X (Twitter)',`https://twitter.com/intent/tweet?text=${e(short)}`]]
+  .map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}
+async function openShare(canvas,name,text,title){
+  $('sh-note').textContent='';$('sh-h').textContent=title;
+  const url=canvas.toDataURL('image/png');$('sh-img').src=url;
+  shBlob=await new Promise(r=>canvas.toBlob(r,'image/png'));shName=name;shText=text;
+  $('sh-soc').innerHTML=socLinks(text);
+  $('sh-share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([shBlob],name,{type:'image/png'})]}));
+  $('sh-dl').hidden=false;
+  $('sh-hint').textContent=canSave()?'Картинка 1080×1350 — зручний формат для Instagram, Facebook і Telegram.':'Картинка 1080×1350. Щоб зберегти, натисніть на неї й утримуйте (або правий клік → «Зберегти зображення»).';
+  if(!canSave())$('sh-dl').hidden=true;
+  openOv('ov-sh');
+}
+function storyText(n){const t=T[n-1],s=S[n];return `${s.title?s.title+'\n\n':''}${s.text}\n\n— «Намисто життя», ${t.nn}. ${t.t} (Do Stories!)`}
+async function shareStory(n){if(!S[n])return;openShare(await storyPNG(n),`Намистина ${T[n-1].nn} ${T[n-1].t}.png`,storyText(n),`${T[n-1].nn}. ${T[n-1].t}`)}
+$('b-neck').addEventListener('click',async()=>{const k=done();const text=`Моє Намисто життя: ${k.length} з 12 історій.\n${k.map(t=>`• ${t.t}${S[t.n].title?' — '+S[t.n].title:''}`).join('\n')}\n\nІнтерактивний інструмент від Do Stories!`;openShare(await neckPNG(),'Моє намисто життя.png',text,'Моє намисто')});
+async function save(name,data,note){
+  if(solo&&!downloads){try{const b=data instanceof Blob?data:new Blob([data],{type:name.endsWith('.html')?'text/html':'text/plain'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$(note).textContent='Файл завантажується.'}catch(e){$(note).textContent='Не вдалося зберегти файл.'}return}
+  if(!downloads){$(note).textContent='Збереження файлів тут недоступне — скористайтеся кнопкою «Копіювати».';return}
+  try{await downloads.save({filename:name,data});$(note).textContent='Збережено.'}
+  catch(e){$(note).textContent=e?.code==='declined'?'Збереження скасовано.':'Не вдалося зберегти файл. Спробуйте ще раз або скопіюйте текст.'}}
+$('sh-dl').addEventListener('click',()=>save(shName,shBlob,'sh-note'));
+$('sh-share').addEventListener('click',async()=>{try{await navigator.share({files:[new File([shBlob],shName,{type:'image/png'})],text:shText})}catch(e){$('sh-note').textContent='Системне «Поділитися» тут не спрацювало — завантажте картинку або скористайтеся кнопками нижче.'}});
+async function copy(text,note){try{await navigator.clipboard.writeText(text);$(note).textContent='Текст скопійовано.'}catch(e){$(note).textContent='Не вдалося скопіювати автоматично.'}}
+$('sh-copy').addEventListener('click',()=>copy(shText,'sh-note'));
+
+/* ---------- book ---------- */
+function bookTxt(){return 'НАМИСТО ЖИТТЯ\nМої історії · Do Stories!\n\n'+done().map(t=>`${t.nn}. ${t.t.toUpperCase()}\n${t.q}\n\n${S[t.n].title?S[t.n].title+'\n\n':''}${S[t.n].text}\n\n(${fmtDate(S[t.n].updated)})`).join('\n\n— — —\n\n')}
+function drawBook(){
+  const k=done();$('bk-note').textContent='';
+  $('bk-list').innerHTML=k.length?k.map(t=>`<article><img src="${bead(t.n)}" alt=""><div><h4>${t.nn}. ${t.t}</h4><p class="tt" data-f="title"></p><p class="tx" data-f="text"></p><p class="em" style="font-size:14px">${fmtDate(S[t.n].updated)} · <button class="del" style="margin:0;min-height:0" data-ed="${t.n}">редагувати</button></p></div></article>`).join(''):'<p class="em">Поки що тут порожньо. Оберіть картку й запишіть першу історію.</p>';
+  k.forEach((t,i)=>{const a=$('bk-list').children[i];a.querySelector('[data-f=title]').textContent=S[t.n].title||'';a.querySelector('[data-f=text]').textContent=S[t.n].text});
+  ['bk-html','bk-txt','bk-copy'].forEach(id=>$(id).disabled=!k.length);
+  $('bk-html').hidden=$('bk-txt').hidden=!canSave();
+}
+$('bk-list').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){closeOv('ov-bk');openEd(+b.dataset.ed)}});
+$('b-book').addEventListener('click',()=>{drawBook();openOv('ov-bk')});
+$('bk-txt').addEventListener('click',()=>save('Намисто життя - мої історії.txt',bookTxt(),'bk-note'));
+$('bk-copy').addEventListener('click',()=>copy(bookTxt(),'bk-note'));
+const toData=async src=>{const b=await (await fetch(src)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
+$('bk-html').addEventListener('click',async()=>{
+  const k=done(),imgs={};for(const t of k)imgs[t.n]=await toData(bead(t.n));
+  const html=`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Намисто життя — мої історії</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap"><style>body{margin:0;background:#fbf3e8;color:#1f2a4d;font:18px/1.65 Nunito,sans-serif}main{max-width:720px;margin:0 auto;padding:40px 20px}h1,h2{font-family:Caveat,cursive;margin:0;line-height:1.05}h1{font-size:72px;text-align:center}.sub{text-align:center;color:#5b5470}section{padding:34px 0;border-top:2px dashed #e8dccb;page-break-inside:avoid}section img{width:90px;height:90px;float:right;margin:0 0 10px 16px}h2{font-size:46px}.q{font-style:italic;color:#5b5470}.t{font-weight:700;font-size:20px}.x{white-space:pre-wrap}.d{color:#8a809e;font-size:14px}</style></head><body><main><h1>Намисто життя</h1><p class="sub">Мої історії · ${k.length} з 12 · Do Stories!</p>${k.map(t=>`<section><img src="${imgs[t.n]}" alt=""><h2>${t.nn}. ${esc(t.t)}</h2><p class="q">${esc(t.q)}</p>${S[t.n].title?`<p class="t">${esc(S[t.n].title)}</p>`:''}<p class="x">${esc(S[t.n].text)}</p><p class="d">${fmtDate(S[t.n].updated)}</p></section>`).join('')}</main></body></html>`;
+  save('Намисто життя - книга історій.html',html,'bk-note');
+});
+
+/* ---------- clicks ---------- */
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)openEd(+b.dataset.n)});
+$('neck').addEventListener('click',e=>{const g=e.target.closest('.slot');if(g)openEd(+g.dataset.n)});
+$('neck').addEventListener('keydown',e=>{const g=e.target.closest('.slot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEd(+g.dataset.n)}});
+
+/* ---------- reload safety ---------- */
+function snap(){window.claude?.hot?.snapshot?.(()=>({open:cur,draft:cur?{title:$('f-title').value,text:$('f-text').value}:null}))}
+function start(d){render();if(d&&d.open)openEd(d.open,d.draft)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+/* ---------- voice ---------- */
+let stopMic=()=>{};
+function addSpoken(text){const ta=$('f-text');text=text.trim();if(!text)return;ta.value=(ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value)+text;onInput()}
+function micLook(on){const m=$('mic');m.classList.toggle('on',on);m.textContent=on?'Зупинити диктування':'Надиктувати голосом'}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(solo&&SR){
+  const m=$('mic');m.hidden=false;let rec=null,on=false;
+  stopMic=()=>{if(on&&rec)try{rec.stop()}catch(e){}};
+  m.addEventListener('click',()=>{
+    if(on){stopMic();return}
+    rec=new SR();rec.lang='uk-UA';rec.continuous=true;rec.interimResults=false;
+    rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)addSpoken(e.results[i][0].transcript)};
+    rec.onstart=()=>{on=true;micLook(true)};
+    rec.onend=()=>{on=false;micLook(false)};
+    rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){m.hidden=true;$('ed-meta').textContent='Мікрофон недоступний — історію можна написати текстом.'}else if(e.error==='no-speech'){$('ed-meta').textContent='Не почула голосу — спробуйте ще раз.'}};
+    try{rec.start()}catch(e){}
+  });
+}
+
+/* ---------- capabilities ---------- */
+async function remoteSave(n){if(!db)return;try{await db.doc(`${dbPath}/s${String(n).padStart(2,'0')}`).set({n,...S[n]})}catch(e){}}
+async function remoteDel(n){if(!db)return;try{await db.doc(`${dbPath}/s${String(n).padStart(2,'0')}`).delete()}catch(e){}}
+(async()=>{
+  const C=window.claude;if(!C?.use)return;
+  C.use('downloads').then(d=>{downloads=d;}).catch(()=>{});
+  C.use('dictation').then(d=>{if(!d)return;dict=d;const m=$('mic');m.hidden=false;let on=false;
+    d.onFinal?.(({text})=>addSpoken(text));
+    d.onState?.(({state})=>{on=state==='listening';micLook(on)});
+    stopMic=()=>{if(on)d.stop().catch(()=>{})};
+    m.addEventListener('click',()=>{if(on){d.stop().catch(()=>{})}else{d.start().catch(e=>{if(e?.code==='not_granted')m.hidden=true})}});
+  }).catch(()=>{});
+  try{
+    const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return;
+    const id=await u.id();if(!id)return;db=d;dbPath=`data/users/${id}/stories`;
+    const snapR=await db.collection(dbPath).get();if(snapR.metadata?.fromCache)return;
+    const R={};snapR.docs.forEach(x=>{const v=x.data();if(v&&v.n)R[v.n]=v});
+    let changed=false;
+    for(const k in R){const v=R[k];if(!S[k]||v.updated>S[k].updated){S[k]={title:v.title||'',text:v.text||'',date:v.date,updated:v.updated};changed=true}}
+    for(const k in S){if(!R[k]||S[k].updated>R[k].updated)remoteSave(+k)}
+    if(changed){ls.set(KEY,S);render()}
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
