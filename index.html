@@ -136,6 +136,8 @@ label.l{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
 .meta{font-size:14px;color:var(--soft);margin-left:auto}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .del{margin-left:auto;border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px}
+.tip{margin:6px 0 0;font-size:14px;color:var(--soft)}
+@media(hover:hover) and (pointer:fine){.tip{display:none}}
 .joy{display:none;margin-top:16px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 16%,var(--bg));align-items:center;gap:14px}
 .joy.on{display:flex}
 .joy img{width:64px;height:64px;flex:none}
@@ -160,6 +162,7 @@ label.l{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
         <input id="f-title" maxlength="80" placeholder="Наприклад: Перший виступ без шпаргалки">
         <label class="l" for="f-text">Ваша історія</label>
         <textarea id="f-text" placeholder="Згадайте момент. Де ви були? Що відчували? Що змінилося після цього?"></textarea>
+        <p class="tip" id="tip">Порада: на телефоні можна надиктувати історію мікрофоном на клавіатурі.</p>
         <div class="tools"><span class="meta" id="ed-meta"></span></div>
         <div class="acts">
           <button class="btn main" id="b-save">Нанизати намистину</button>
@@ -457,17 +460,17 @@ function addSpoken(text){const ta=$('f-text');text=text.trim();if(!text)return;t
 function micLook(on){const m=$('mic');m.classList.toggle('on',on);m.textContent=on?'Зупинити диктування':'Надиктувати голосом'}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(solo&&SR){
-  const m=$('mic');m.hidden=false;let rec=null,on=false;
-  stopMic=()=>{if(on&&rec)try{rec.stop()}catch(e){}};
-  m.addEventListener('click',()=>{
-    if(on){stopMic();return}
-    rec=new SR();rec.lang='uk-UA';rec.continuous=true;rec.interimResults=false;
+  const m=$('mic');m.hidden=false;let rec=null,want=false;
+  const android=/Android/i.test(navigator.userAgent);
+  const run=()=>{
+    rec=new SR();rec.lang='uk-UA';rec.continuous=!android;rec.interimResults=false;
     rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)addSpoken(e.results[i][0].transcript)};
-    rec.onstart=()=>{on=true;micLook(true)};
-    rec.onend=()=>{on=false;micLook(false)};
-    rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){m.hidden=true;$('ed-meta').textContent='Мікрофон недоступний — історію можна написати текстом.'}else if(e.error==='no-speech'){$('ed-meta').textContent='Не почула голосу — спробуйте ще раз.'}};
-    try{rec.start()}catch(e){}
-  });
+    rec.onend=()=>{if(want){try{run()}catch(e){want=false;micLook(false)}}else micLook(false)};
+    rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){want=false;m.hidden=true;$('ed-meta').textContent='Мікрофон недоступний. Можна натиснути мікрофон на клавіатурі телефона або писати текстом.'}};
+    rec.start();
+  };
+  stopMic=()=>{want=false;try{rec&&rec.stop()}catch(e){}micLook(false)};
+  m.addEventListener('click',()=>{if(want){stopMic();return}want=true;micLook(true);try{run()}catch(e){want=false;micLook(false)}});
 }
 
 /* ---------- capabilities ---------- */
